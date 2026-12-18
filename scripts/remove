@@ -1,0 +1,22 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# REMOVE
+#=================================================
+
+ynh_script_progression "Removing system configurations related to $app..."
+
+if yunohost service status "$app" >/dev/null 2>&1; then
+    yunohost service remove "$app"
+fi
+
+ynh_config_remove_systemd
+ynh_config_remove_nginx
+
+ynh_script_progression "Removing Node.js..."
+ynh_nodejs_remove
+
+ynh_script_progression "Removal of $app completed"

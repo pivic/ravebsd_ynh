@@ -1,0 +1,15 @@
+#!/bin/bash
+
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# BACKUP
+#=================================================
+
+ynh_print_info "Declaring files to be backed up..."
+
+# Settings (source logins, accounts), the shelf list, stats and ALL downloaded books.
+# --is_big marks it as large so the admin can skip it when backing up.
+# The code directory is not listed: it is rebuilt from the pinned source on restore.
+ynh_backup "$data_dir" --is_big

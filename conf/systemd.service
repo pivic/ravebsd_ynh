@@ -1,0 +1,34 @@
+[Unit]
+Description=RaveBSD: book and audiobook meta-search
+After=network.target
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+WorkingDirectory=__INSTALL_DIR__
+
+Environment=NODE_ENV=production
+Environment=PORT=__PORT__
+Environment=DATA_DIR=__DATA_DIR__/data
+Environment=BOOKS_DIR=__DATA_DIR__/books
+Environment=AUDIOBOOKS_DIR=__DATA_DIR__/audiobooks
+Environment=PLAYWRIGHT_BROWSERS_PATH=__INSTALL_DIR__/.playwright
+# Behind nginx: read the client address from X-Forwarded-For.
+Environment=TRUST_PROXY=1
+# Required when RaveBSD runs without a password ("Just me"), otherwise it refuses domain names.
+Environment=ALLOWED_HOSTS=__DOMAIN__
+# Chromium needs a writable HOME; PrivateTmp keeps it isolated.
+Environment=HOME=/tmp
+Environment="PATH=__PATH_WITH_NODEJS__"
+
+ExecStart=__NODEJS_DIR__/node src/server.js
+
+PrivateTmp=yes
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=5
+
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,40 @@
+#!/bin/bash
+
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# RESTORE
+#=================================================
+
+# The data directory is restored by ynh_restore below; the code is rebuilt from source.
+ynh_script_progression "Restoring the data directory..."
+ynh_restore "$data_dir"
+
+ynh_script_progression "Restoring source files..."
+if [ ! -f "$install_dir/package.json" ]; then
+    ynh_setup_source --dest_dir="$install_dir"
+fi
+
+ynh_script_progression "Installing Node.js $nodejs_version..."
+ynh_nodejs_install
+
+ynh_script_progression "Reinstalling dependencies and the background browser..."
+chown -R "$app:www-data" "$install_dir"
+_ravebsd_install_deps
+
+_ravebsd_prepare_data_dir
+
+ynh_script_progression "Restoring system configurations related to $app..."
+ynh_config_add_nginx
+ynh_config_add_systemd
+
+yunohost service add "$app" --description="RaveBSD book and audiobook meta-search"
+
+chmod -R o-rwx "$install_dir"
+chown -R "$app:www-data" "$install_dir"
+
+ynh_script_progression "Starting $app's systemd service..."
+ynh_systemctl --service="$app" --action="start"
+
+ynh_script_progression "Restoration completed for $app"

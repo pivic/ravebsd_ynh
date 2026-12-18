@@ -1,0 +1,9 @@
+test_format = 1.0
+
+[default]
+
+    # -----------------------------------------------
+    # Tests to run
+    # -----------------------------------------------
+    args.init_main_permission = "visitors"
+    exclude = ["install.multi", "change_url.path"]

@@ -1,0 +1,35 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# INSTALL
+#=================================================
+
+ynh_script_progression "Setting up source files..."
+ynh_setup_source --dest_dir="$install_dir"
+
+ynh_script_progression "Preparing the data directory..."
+_ravebsd_prepare_data_dir
+
+ynh_script_progression "Installing Node.js $nodejs_version..."
+ynh_nodejs_install
+
+ynh_script_progression "Installing dependencies and the background browser (this can take a few minutes)..."
+chown -R "$app:www-data" "$install_dir"
+_ravebsd_install_deps
+
+ynh_script_progression "Adding system configurations related to $app..."
+ynh_config_add_nginx
+ynh_config_add_systemd
+
+yunohost service add "$app" --description="RaveBSD book and audiobook meta-search"
+
+chmod -R o-rwx "$install_dir"
+chown -R "$app:www-data" "$install_dir"
+
+ynh_script_progression "Starting $app's systemd service..."
+ynh_systemctl --service="$app" --action="start"
+
+ynh_script_progression "Installation of $app completed"
